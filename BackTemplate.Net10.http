@@ -1,0 +1,6 @@
+@BackTemplate.Net10_HostAddress = http://localhost:5229
+
+GET {{BackTemplate.Net10_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
