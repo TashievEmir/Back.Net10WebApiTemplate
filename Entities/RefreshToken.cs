@@ -1,5 +1,8 @@
-﻿namespace BackTemplate.Net10.Entities
+﻿using Microsoft.EntityFrameworkCore;
+
+namespace BackTemplate.Net10.Entities
 {
+    [Owned]
     public class RefreshToken
     {
         public int Id { get; set; }

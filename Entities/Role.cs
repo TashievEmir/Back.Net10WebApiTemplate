@@ -6,6 +6,6 @@
         public string Name { get; set; }
         public string Description { get; set; }
         public List<Account> Accounts { get; set; } = new();
-        public List<Route> Routes { get; set; } = new();
+        public List<ApiRoute> Routes { get; set; } = new();
     }
 }

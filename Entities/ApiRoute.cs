@@ -1,6 +1,6 @@
 ﻿namespace BackTemplate.Net10.Entities
 {
-    public class Route
+    public class ApiRoute
     {
         public int Id { get; set; }
         public string Path { get; set; }

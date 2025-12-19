@@ -2,7 +2,7 @@
 
 namespace BackTemplate.Net10.Entities
 {
-    public class Account
+    public class Account : BaseEntity
     {
         public string FirstName { get; set; }
         public string LastName { get; set; }
@@ -16,7 +16,7 @@ namespace BackTemplate.Net10.Entities
         public DateTime? ResetTokenExpires { get; set; }
         public DateTime? PasswordReset { get; set; }
         public List<RefreshToken> RefreshTokens { get; set; }
-        //public List<Role> Roles { get; set; } = new();
+        public List<Role> Roles { get; set; } = new();
         public long? Ref1Id { get; set; }
         public CommonReference? Ref1 { get; set; }
         public long? Ref2Id { get; set; }
