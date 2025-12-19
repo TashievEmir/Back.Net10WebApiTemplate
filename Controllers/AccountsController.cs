@@ -2,11 +2,13 @@
 
 namespace BackTemplate.Net10.Controllers
 {
-    public class AccountsController : Controller
+    [ApiController]
+    [Route("api/v1/[controller]/[action]")]
+    public class AccountsController : BaseController
     {
-        public IActionResult Index()
+        public AccountsController()
         {
-            return View();
+            
         }
     }
 }
