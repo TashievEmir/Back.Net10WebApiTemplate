@@ -18,8 +18,6 @@ namespace BackTemplate.Net10.Data
         public DbSet<RequestLog> RequestLogs { get; set; }
         public DbSet<AppFile> Files { get; set; }
 
-        private readonly IConfiguration Configuration;
-
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Account>().HasIndex(u => u.Pin).IsUnique();
