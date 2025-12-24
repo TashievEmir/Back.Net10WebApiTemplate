@@ -1,11 +1,15 @@
-﻿namespace BackTemplate.Net10.Interfaces
+﻿using BackTemplate.Net10.Models.Accounts;
+
+namespace BackTemplate.Net10.Interfaces
 {
     public interface IAccountService
     {
-        public void GetAsync(long id);
-        public void GetAllAsync();
-        public void UpdateAsync();
-        public void DeleteAsync(long id);
-        public void CreateAsync();
+        AuthenticateResponse Authenticate(AuthenticateRequest model, string ipAddress);
+        IEnumerable<AccountResponse> GetAll();
+        AccountResponse Get(long id);
+        AccountResponse Create(CreateAccountRequest model);
+        AccountResponse Update(long id, UpdateAccountRequest model);
+        void Delete(int id);
+        string ToggleActivation(long id);
     }
 }
