@@ -83,7 +83,18 @@ namespace BackTemplate.Net10.Services
 
         public IEnumerable<AccountResponse> GetAll()
         {
-            throw new NotImplementedException();
+            var accounts = _context.Accounts.Select(s => new AccountResponse
+            {
+                Id = s.Id,
+                FirstName = s.FirstName,
+                LastName = s.LastName,
+                Patronymic = s.Patronymic,
+                Pin = s.Pin,
+                Created = s.CreatedAt,
+                Role = s.Roles.First().Name,
+                IsActivate = s.IsActivate,
+            });
+            return accounts;
         }
 
         public string ToggleActivation(long id)
