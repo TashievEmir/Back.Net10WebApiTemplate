@@ -25,7 +25,7 @@ namespace BackTemplate.Net10.Services
             _configuration = configuration;
         }
 
-        public AuthenticateResponse Authenticate(AuthenticateRequest model, string ipAddress)
+        public async Task<AuthenticateResponse> Authenticate(AuthenticateRequest model, string ipAddress)
         {
             var account = _context.Accounts.Include(r => r.Roles).SingleOrDefault(x => x.Pin == model.Pin);
 
@@ -58,7 +58,7 @@ namespace BackTemplate.Net10.Services
             return response;
         }
 
-        private void removeOldRefreshTokens(Account account)
+        private async Task removeOldRefreshTokens(Account account)
         {
             var convertedRefreshTokenTTL = Convert.ToInt32(_configuration["RefreshTokenTTL"]);
             account.RefreshTokens.RemoveAll(x =>
@@ -66,22 +66,37 @@ namespace BackTemplate.Net10.Services
                 x.Created.AddDays(convertedRefreshTokenTTL) <= DateTime.UtcNow);
         }
 
-        public AccountResponse Create(CreateAccountRequest model)
+        public async Task<AccountResponse> Create(CreateAccountRequest model)
         {
             throw new NotImplementedException();
         }
 
-        public void Delete(int id)
+        public async Task Delete(int id)
         {
             throw new NotImplementedException();
         }
 
-        public AccountResponse Get(long id)
+        public async Task<AccountResponse> Get(long id)
         {
-            throw new NotImplementedException();
+            var account = GetAccount(id);
+
+            var result = new AccountResponse
+            {
+                Id = account.Id,
+                FirstName = account.FirstName,
+                LastName = account.LastName,
+                Created = account.CreatedAt,
+                Updated = account.UpdatedAt,
+                Patronymic = account.Patronymic,
+                Pin = account.Pin,
+                Role = account.Roles.First().Name,
+                IsActivate = account.IsActivate
+            };
+
+            return result;
         }
 
-        public IEnumerable<AccountResponse> GetAll()
+        public async Task<IEnumerable<AccountResponse>> GetAll()
         {
             var accounts = _context.Accounts.Select(s => new AccountResponse
             {
@@ -97,7 +112,7 @@ namespace BackTemplate.Net10.Services
             return accounts;
         }
 
-        public string ToggleActivation(long id)
+        public async Task<string> ToggleActivation(long id)
         {
             var account = _context.Accounts.FirstOrDefault(a => a.Id == id);
             if (account == null)
@@ -109,9 +124,45 @@ namespace BackTemplate.Net10.Services
             return account.IsActivate ? "Account has been successfully activated!" : "Account has been successfully deactivated!";
         }
 
-        public AccountResponse Update(long id, UpdateAccountRequest model)
+        public async Task<AccountResponse> Update(long id, UpdateAccountRequest model)
         {
-            throw new NotImplementedException();
+            var account = _auditService.GetByID(id);
+
+            // validate
+            if (account.Pin != model.Email && _context.Accounts.Any(x => x.Pin == model.Email))
+                throw new AppException($"Email '{model.Email}' is already registered");
+
+            // hash password if it was entered
+            if (!string.IsNullOrEmpty(model.Password))
+                account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password);
+
+            // copy model to account and save
+            _mapper.Map(model, account);
+            account.UpdatedAt = DateTime.Now;
+            _auditService.AuditUpdate(account);
+            //_context.Accounts.Update(account);
+            //_context.SaveChanges();
+
+            var result = new AccountResponse
+            {
+                Id = account.Id,
+                FirstName = account.FirstName,
+                LastName = account.LastName,
+                Created = account.CreatedAt,
+                Updated = account.UpdatedAt,
+                Patronymic = account.Patronymic,
+                Pin = account.Pin,
+                IsActivate = account.IsActivate
+            };
+
+            return result;
+        }
+
+        private async Task<Account> GetAccount(long id)
+        {
+            var account = await _context.Accounts.FindAsync(id);
+            if (account == null) throw new KeyNotFoundException("Account not found");
+            return account;
         }
     }
 }

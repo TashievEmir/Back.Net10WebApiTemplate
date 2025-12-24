@@ -4,12 +4,12 @@ namespace BackTemplate.Net10.Interfaces
 {
     public interface IAccountService
     {
-        AuthenticateResponse Authenticate(AuthenticateRequest model, string ipAddress);
-        IEnumerable<AccountResponse> GetAll();
-        AccountResponse Get(long id);
-        AccountResponse Create(CreateAccountRequest model);
-        AccountResponse Update(long id, UpdateAccountRequest model);
-        void Delete(int id);
-        string ToggleActivation(long id);
+        Task<AuthenticateResponse> Authenticate(AuthenticateRequest model, string ipAddress);
+        Task<IEnumerable<AccountResponse>> GetAll();
+        Task<AccountResponse> Get(long id);
+        Task<AccountResponse> Create(CreateAccountRequest model);
+        Task<AccountResponse> Update(long id, UpdateAccountRequest model);
+        Task Delete(int id);
+        Task<string> ToggleActivation(long id);
     }
 }
