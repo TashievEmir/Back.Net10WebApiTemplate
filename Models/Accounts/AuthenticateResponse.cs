@@ -2,7 +2,7 @@
 {
     public class AuthenticateResponse
     {
-        public int Id { get; set; }
+        public long Id { get; set; }
         public string Title { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }
@@ -13,7 +13,7 @@
         public bool IsActivate { get; set; }
         public string JwtToken { get; set; }
         public string RefreshToken { get; set; }
-        public long? Ref1Id { get; set; }
-        public long? Ref2Id { get; set; }
+        //public long? Ref1Id { get; set; }
+        //public long? Ref2Id { get; set; }
     }
 }

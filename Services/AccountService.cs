@@ -1,8 +1,10 @@
 ﻿using BackTemplate.Net10.Data;
+using BackTemplate.Net10.Entities;
+using BackTemplate.Net10.Helpers;
 using BackTemplate.Net10.Interfaces;
 using BackTemplate.Net10.Models.Accounts;
-using Microsoft.EntityFrameworkCore;
 using BCrypt.Net;
+using Microsoft.EntityFrameworkCore;
 
 namespace BackTemplate.Net10.Services
 {
@@ -10,42 +12,58 @@ namespace BackTemplate.Net10.Services
     {
         private readonly DataContext _context;
         private readonly IJwtUtils _jwtUtils;
+        private readonly IConfiguration _configuration;
 
         public AccountService(
             DataContext context,
-            IJwtUtils jwtUtils
+            IJwtUtils jwtUtils,
+            IConfiguration configuration
         )
         {
             _context = context;
             _jwtUtils = jwtUtils;
+            _configuration = configuration;
         }
 
         public AuthenticateResponse Authenticate(AuthenticateRequest model, string ipAddress)
         {
             var account = _context.Accounts.Include(r => r.Roles).SingleOrDefault(x => x.Pin == model.Pin);
 
-            // validate
-            if (account == null || !BCrypt.Verify(model.Password, account.PasswordHash))
+            if (account == null || BCrypt.Net.BCrypt.Verify(model.Password, account.PasswordHash) )
                 throw new AppException("Email or password is incorrect");
 
             if (!account.IsActivate)
                 throw new AppException("Account is inactive");
-            // authentication successful so generate jwt and refresh tokens
+
             var jwtToken = _jwtUtils.GenerateJwtToken(account);
             var refreshToken = _jwtUtils.GenerateRefreshToken(ipAddress);
             account.RefreshTokens.Add(refreshToken);
 
-            // remove old refresh tokens from account
             removeOldRefreshTokens(account);
 
-            // save changes to db
             _context.Update(account);
             _context.SaveChanges();
-            var response = _mapper.Map<AuthenticateResponse>(account);
+            var response = new AuthenticateResponse
+            {
+                Id = account.Id,
+                FirstName = account?.FirstName,
+                LastName = account?.LastName,
+                Created = account.CreatedAt,
+                Updated = account?.UpdatedAt,
+                IsActivate = account.IsActivate
+            };
             response.JwtToken = jwtToken;
             response.RefreshToken = refreshToken.Token;
             response.Role = account.Roles.FirstOrDefault().Name;
             return response;
+        }
+
+        private void removeOldRefreshTokens(Account account)
+        {
+            var convertedRefreshTokenTTL = Convert.ToInt32(_configuration["RefreshTokenTTL"]);
+            account.RefreshTokens.RemoveAll(x =>
+                !x.IsActive &&
+                x.Created.AddDays(convertedRefreshTokenTTL) <= DateTime.UtcNow);
         }
 
         public AccountResponse Create(CreateAccountRequest model)
