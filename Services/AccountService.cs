@@ -68,7 +68,48 @@ namespace BackTemplate.Net10.Services
 
         public async Task<AccountResponse> Create(CreateAccountRequest model)
         {
-            throw new NotImplementedException();
+            if (_context.Accounts.Any(x => x.Pin == model.Pin))
+                throw new AppException($"Pin '{model.Pin}' is already registered");
+
+            var ref1 = _context.CommonReferences.Include(r => r.ReferenceParent).Where(a => a.Id == model.DivisionId).FirstOrDefault();
+            if (ref1 != null && !ref1.ReferenceParent.Code.Equals("1"))
+            {
+                throw new AppException($"Ref1Id {model.DivisionId} не найден орган управления");
+            }
+
+            var ref2 = _context.CommonReferences.Include(r => r.ReferenceParent).Where(a => a.Id == model.DepartmentId).FirstOrDefault();
+            if (ref2 != null && !ref2.ReferenceParent.Code.Equals("2"))
+            {
+                throw new AppException($"Ref2Id {model.DepartmentId} не найдена войсковая часть");
+            }
+
+            var role = _context.Roles.FirstOrDefault(a => a.Id == model.RoleId);
+
+            var account = new Account
+            {
+                Pin = model.Pin,
+                FirstName = model.FirstName,
+                LastName = model.LastName,
+                Patronymic = model.Patronymic,
+                IsActivate = true
+            };
+            account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password);
+            account.Roles.Add(role);
+
+            //_auditService.AuditCreate(account);
+
+            var result = new AccountResponse
+            {
+                Id = account.Id,
+                FirstName = account.FirstName,
+                LastName = account.LastName,
+                Created = account.CreatedAt,
+                Patronymic = account.Patronymic,
+                Pin = account.Pin,
+                Role = role.Name,
+                IsActivate = account.IsActivate
+            };
+            return result;
         }
 
         public async Task Delete(int id)

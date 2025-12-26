@@ -9,7 +9,7 @@ namespace BackTemplate.Net10.Models.Accounts
 
         [Required]
         public string LastName { get; set; }
-        public string MiddleName { get; set; }
+        public string Patronymic { get; set; }
 
         [Required]
         public string Pin { get; set; }
@@ -17,8 +17,11 @@ namespace BackTemplate.Net10.Models.Accounts
         [Required]
         public int RoleId { get; set; }
 
-        public long? Ref1Id { get; set; }
-        public long? Ref2Id { get; set; }
+        //Орган управления
+        public long? DivisionId { get; set; }
+
+        //Подразделение
+        public long? DepartmentId { get; set; }
 
         [Required]
         [MinLength(6)]
