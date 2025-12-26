@@ -114,7 +114,9 @@ namespace BackTemplate.Net10.Services
 
         public async Task Delete(int id)
         {
-            throw new NotImplementedException();
+            var account = await GetAccount(id);
+            _context.Accounts.Remove(account);
+            _context.SaveChanges();
         }
 
         public async Task<AccountResponse> Get(long id)
