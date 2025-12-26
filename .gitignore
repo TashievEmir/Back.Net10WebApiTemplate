@@ -40,6 +40,7 @@ typings
 # .NET compiled files
 bin
 obj
+BuildHost-*
 
 # Generated SQLite db
 WebApiDatabase.db
