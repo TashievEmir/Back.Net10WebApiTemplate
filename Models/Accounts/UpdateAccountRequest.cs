@@ -6,18 +6,11 @@ namespace BackTemplate.Net10.Models.Accounts
     {
         private string _password;
         private string _confirmPassword;
-        private string _email;
 
-        public string Title { get; set; }
+        public string Patronymic { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }
-
-        [EmailAddress]
-        public string Email
-        {
-            get => _email;
-            set => _email = replaceEmptyWithNull(value);
-        }
+        public string Pin { get; set; }
 
         [MinLength(6)]
         public string Password

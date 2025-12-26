@@ -170,17 +170,21 @@ namespace BackTemplate.Net10.Services
             var account = _auditService.GetByID(id);
 
             // validate
-            if (account.Pin != model.Email && _context.Accounts.Any(x => x.Pin == model.Email))
-                throw new AppException($"Email '{model.Email}' is already registered");
+            if (account.Pin != model.Pin && _context.Accounts.Any(x => x.Pin == model.Pin))
+                throw new AppException($"Pin '{model.Pin}' is already registered");
 
             // hash password if it was entered
             if (!string.IsNullOrEmpty(model.Password))
                 account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password);
 
             // copy model to account and save
-            _mapper.Map(model, account);
+            account.Pin = model.Pin;
+            account.LastName = model.LastName;
+            account.FirstName = model.FirstName;
+            account.Patronymic = model.Patronymic;
+            account.Password = model.Password;
             account.UpdatedAt = DateTime.Now;
-            _auditService.AuditUpdate(account);
+            //_auditService.AuditUpdate(account);
             //_context.Accounts.Update(account);
             //_context.SaveChanges();
 
