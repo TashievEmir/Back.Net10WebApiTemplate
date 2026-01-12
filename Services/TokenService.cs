@@ -1,4 +1,5 @@
-﻿using BackTemplate.Net10.Authorization;
+﻿using AutoMapper;
+using BackTemplate.Net10.Authorization;
 using BackTemplate.Net10.Data;
 using BackTemplate.Net10.Entities;
 using BackTemplate.Net10.Helpers;
@@ -12,14 +13,21 @@ namespace BackTemplate.Net10.Services
     {
         private readonly DataContext _context;
         private readonly IJwtUtils _jwtUtils;
+        private readonly IMapper _mapper;
+        private readonly AppSettings _appSettings;
 
         public TokenService(
             DataContext context,
-            IJwtUtils jwtUtils)
+            IJwtUtils jwtUtils,
+            IMapper mapper,
+            AppSettings appSettings)
         {
             _context = context;
             _jwtUtils = jwtUtils;
+            _mapper = mapper;
+            _appSettings = appSettings;
         }
+
         public AuthenticateResponse RefreshToken(string token, string ipAddress)
         {
             var account = GetAccountByRefreshToken(token);
