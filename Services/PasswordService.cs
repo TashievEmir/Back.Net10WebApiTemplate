@@ -1,6 +1,8 @@
 ﻿using BackTemplate.Net10.Data;
+using BackTemplate.Net10.Entities;
 using BackTemplate.Net10.Interfaces;
 using BackTemplate.Net10.Models.Accounts;
+using System.Security.Cryptography;
 
 namespace BackTemplate.Net10.Services
 {
@@ -8,11 +10,15 @@ namespace BackTemplate.Net10.Services
     {
         private readonly DataContext _context;
         private readonly IAccountService _accountService;
+        private readonly ITokenService _tokenService;
+
         public PasswordService(
-            DataContext context
+            DataContext context,
+            ITokenService tokenService
             )
         {
             _context = context;
+            _tokenService = tokenService;
         }
         public void ForgotPassword(ForgotPasswordRequest model, string origin)
         {
@@ -21,19 +27,19 @@ namespace BackTemplate.Net10.Services
             if (account == null) return;
 
             // create reset token that expires after 1 day
-            account.ResetToken = generateResetToken();
+            account.ResetToken = GenerateResetToken();
             account.ResetTokenExpires = DateTime.UtcNow.AddDays(1);
 
             _context.Accounts.Update(account);
             _context.SaveChanges();
 
             // send email
-            sendPasswordResetEmail(account, origin);
+            SendPasswordResetEmail(account, origin);
         }
 
         public void ResetPassword(ResetPasswordRequest model)
         {
-            var account = getAccountByResetToken(model.Token);
+            var account = _tokenService.GetAccountByResetToken(model.Token);
 
             account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password);
             account.PasswordReset = DateTime.UtcNow;
@@ -42,6 +48,42 @@ namespace BackTemplate.Net10.Services
 
             _context.Accounts.Update(account);
             _context.SaveChanges();
+        }
+
+        private string GenerateResetToken()
+        {
+            // token is a cryptographically strong random sequence of values
+            var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(64));
+
+            // ensure token is unique by checking against db
+            var tokenIsUnique = !_context.Accounts.Any(x => x.ResetToken == token);
+            if (!tokenIsUnique)
+                return GenerateResetToken();
+
+            return token;
+        }
+
+        private void SendPasswordResetEmail(Account account, string origin)
+        {
+            string message;
+            if (!string.IsNullOrEmpty(origin))
+            {
+                var resetUrl = $"{origin}/account/reset-password?token={account.ResetToken}";
+                message = $@"<p>Please click the below link to reset your password, the link will be valid for 1 day:</p>
+                            <p><a href=""{resetUrl}"">{resetUrl}</a></p>";
+            }
+            else
+            {
+                message = $@"<p>Please use the below token to reset your password with the <code>/accounts/reset-password</code> api route:</p>
+                            <p><code>{account.ResetToken}</code></p>";
+            }
+
+            _emailService.Send(
+                to: account.Pin,
+                subject: "Sign-up Verification API - Reset Password",
+                html: $@"<h4>Reset Password Email</h4>
+                        {message}"
+            );
         }
     }
 }

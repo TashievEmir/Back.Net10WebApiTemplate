@@ -1,4 +1,5 @@
-﻿using BackTemplate.Net10.Models.Accounts;
+﻿using BackTemplate.Net10.Entities;
+using BackTemplate.Net10.Models.Accounts;
 
 namespace BackTemplate.Net10.Interfaces
 {
@@ -7,5 +8,6 @@ namespace BackTemplate.Net10.Interfaces
         void RevokeToken(string token, string ipAddress);
         AuthenticateResponse RefreshToken(string token, string ipAddress);
         void ValidateResetToken(ValidateResetTokenRequest model);
+        Account GetAccountByResetToken(string token);
     }
 }

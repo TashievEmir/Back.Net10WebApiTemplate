@@ -99,7 +99,8 @@ namespace BackTemplate.Net10.Services
             token.ReasonRevoked = reason;
             token.ReplacedByToken = replacedByToken;
         }
-        private Account GetAccountByResetToken(string token)
+
+        public Account GetAccountByResetToken(string token)
         {
             var account = _context.Accounts.SingleOrDefault(x =>
                 x.ResetToken == token && x.ResetTokenExpires > DateTime.UtcNow);
