@@ -11,14 +11,17 @@ namespace BackTemplate.Net10.Services
         private readonly DataContext _context;
         private readonly IAccountService _accountService;
         private readonly ITokenService _tokenService;
+        private readonly IEmailService _emailService;
 
         public PasswordService(
             DataContext context,
-            ITokenService tokenService
+            ITokenService tokenService,
+            IEmailService emailService
             )
         {
             _context = context;
             _tokenService = tokenService;
+            _emailService = emailService;
         }
         public void ForgotPassword(ForgotPasswordRequest model, string origin)
         {
