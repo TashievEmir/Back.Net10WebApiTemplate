@@ -82,7 +82,7 @@ namespace BackTemplate.Net10.Services
 
         public void ValidateResetToken(ValidateResetTokenRequest model)
         {
-            getAccountByResetToken(model.Token);
+            GetAccountByResetToken(model.Token);
         }
 
         private Account GetAccountByRefreshToken(string token)
@@ -117,7 +117,7 @@ namespace BackTemplate.Net10.Services
                 if (childToken.IsActive)
                     RevokeRefreshToken(childToken, ipAddress, reason);
                 else
-                    revokeDescendantRefreshTokens(childToken, account, ipAddress, reason);
+                    RevokeDescendantRefreshTokens(childToken, account, ipAddress, reason);
             }
         }
 

@@ -1,8 +1,6 @@
 ﻿using BackTemplate.Net10.Data;
 using BackTemplate.Net10.Entities;
 using BackTemplate.Net10.Interfaces;
-using Org.BouncyCastle.Asn1.Cmp;
-using Org.BouncyCastle.Asn1.Crmf;
 using RestSharp;
 
 namespace BackTemplate.Net10.Services
@@ -96,7 +94,7 @@ namespace BackTemplate.Net10.Services
                 string timeStamp = DateTime.Now.ToString("ddHHmmssfffffff");
                 string filename = timeStamp + f.FileName;
                 request.AddFile("file", f.OpenReadStream, filename);
-                Entities.File entity = new Entities.File
+                Entities.AppFile entity = new Entities.AppFile
                 {
                     CreatedAt = DateTime.Now,
                     CreatedById = account.Id,
@@ -116,45 +114,45 @@ namespace BackTemplate.Net10.Services
         }
         public string ExcelParsing()
         {
-            string fontFamilyName = "DejaVu Sans";
-            //foreach (var fontFamily in SixLabors.Fonts.SystemFonts.Collection.Families)
+            //string fontFamilyName = "DejaVu Sans";
+            ////foreach (var fontFamily in SixLabors.Fonts.SystemFonts.Collection.Families)
+            ////{
+            ////    fontFamilyName = fontFamily.Name;
+            ////}
+            //LoadOptions.DefaultGraphicEngine = new DefaultGraphicEngine(fontFamilyName);
+            //using var workbook = new XLWorkbook("extract_20230509_EOD.xlsx");
+            //var ws1 = workbook.Worksheet(1);
+            //var rowmax = ws1.RowsUsed().Count();
+            //var airtravels = new List<Airtravel>();
+            //for (int i = 2; i <= rowmax; i++)
             //{
-            //    fontFamilyName = fontFamily.Name;
+            //    var airtravel = new Airtravel
+            //    {
+            //        InternalId = ws1.Cell(i, 1).GetValue<string>(),
+            //        Surname = ws1.Cell(i, 2).GetValue<string>(),
+            //        Givennames = ws1.Cell(i, 3).GetValue<string>(),
+            //        Transportmode = ws1.Cell(i, 4).GetValue<string>(),
+            //        Datadomain = ws1.Cell(i, 5).GetValue<string>(),
+            //        Nationality = ws1.Cell(i, 6).GetValue<string>(),
+            //        Dateofbirth = ws1.Cell(i, 7).GetValue<string>(),
+            //        Gender = ws1.Cell(i, 8).GetValue<string>(),
+            //        Carrier = ws1.Cell(i, 9).GetValue<string>(),
+            //        Service = ws1.Cell(i, 10).GetValue<string>(),
+            //        Departureairport = ws1.Cell(i, 11).GetValue<string>(),
+            //        Departuredate = ws1.Cell(i, 12).GetValue<DateTime?>(),
+            //        Departuretime = ws1.Cell(i, 13).GetValue<DateTime?>(),
+            //        Arrivalairport = ws1.Cell(i, 14).GetValue<string>(),
+            //        Arrivaldate = ws1.Cell(i, 15).GetValue<DateTime?>(),
+            //        Arrivaltime = ws1.Cell(i, 16).GetValue<DateTime?>(),
+            //        Documenttype = ws1.Cell(i, 17).GetValue<string>(),
+            //        Documentnumber = ws1.Cell(i, 18).GetValue<string>(),
+            //        Seatnumber = ws1.Cell(i, 19).GetValue<string>(),
+            //        PNRLocator = ws1.Cell(i, 20).GetValue<string>(),
+            //    };
+            //    airtravels.Add(airtravel);
             //}
-            LoadOptions.DefaultGraphicEngine = new DefaultGraphicEngine(fontFamilyName);
-            using var workbook = new XLWorkbook("extract_20230509_EOD.xlsx");
-            var ws1 = workbook.Worksheet(1);
-            var rowmax = ws1.RowsUsed().Count();
-            var airtravels = new List<Airtravel>();
-            for (int i = 2; i <= rowmax; i++)
-            {
-                var airtravel = new Airtravel
-                {
-                    InternalId = ws1.Cell(i, 1).GetValue<string>(),
-                    Surname = ws1.Cell(i, 2).GetValue<string>(),
-                    Givennames = ws1.Cell(i, 3).GetValue<string>(),
-                    Transportmode = ws1.Cell(i, 4).GetValue<string>(),
-                    Datadomain = ws1.Cell(i, 5).GetValue<string>(),
-                    Nationality = ws1.Cell(i, 6).GetValue<string>(),
-                    Dateofbirth = ws1.Cell(i, 7).GetValue<string>(),
-                    Gender = ws1.Cell(i, 8).GetValue<string>(),
-                    Carrier = ws1.Cell(i, 9).GetValue<string>(),
-                    Service = ws1.Cell(i, 10).GetValue<string>(),
-                    Departureairport = ws1.Cell(i, 11).GetValue<string>(),
-                    Departuredate = ws1.Cell(i, 12).GetValue<DateTime?>(),
-                    Departuretime = ws1.Cell(i, 13).GetValue<DateTime?>(),
-                    Arrivalairport = ws1.Cell(i, 14).GetValue<string>(),
-                    Arrivaldate = ws1.Cell(i, 15).GetValue<DateTime?>(),
-                    Arrivaltime = ws1.Cell(i, 16).GetValue<DateTime?>(),
-                    Documenttype = ws1.Cell(i, 17).GetValue<string>(),
-                    Documentnumber = ws1.Cell(i, 18).GetValue<string>(),
-                    Seatnumber = ws1.Cell(i, 19).GetValue<string>(),
-                    PNRLocator = ws1.Cell(i, 20).GetValue<string>(),
-                };
-                airtravels.Add(airtravel);
-            }
-            _context.Airtravels.AddRange(airtravels);
-            _context.SaveChanges();
+            //_context.Airtravels.AddRange(airtravels);
+            //_context.SaveChanges();
             return "";
         }
     }
