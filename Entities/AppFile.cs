@@ -1,6 +1,6 @@
 ﻿namespace BackTemplate.Net10.Entities
 {
-    public class AppFile
+    public class AppFile : BaseEntity
     {
         public string BaseUrl { get; set; }
         public string CompressType { get; set; }

@@ -13,16 +13,19 @@ namespace BackTemplate.Net10.Services
         private readonly DataContext _context;
         private readonly IJwtUtils _jwtUtils;
         private readonly IConfiguration _configuration;
+        private readonly AuditService<Account> _auditService;
 
         public AccountService(
             DataContext context,
             IJwtUtils jwtUtils,
-            IConfiguration configuration
+            IConfiguration configuration,
+            AuditService<Account> auditService
         )
         {
             _context = context;
             _jwtUtils = jwtUtils;
             _configuration = configuration;
+            _auditService = auditService;
         }
 
         public async Task<AuthenticateResponse> Authenticate(AuthenticateRequest model, string ipAddress)
@@ -121,7 +124,7 @@ namespace BackTemplate.Net10.Services
 
         public async Task<AccountResponse> Get(long id)
         {
-            var account = GetAccount(id);
+            var account = await GetAccount(id);
 
             var result = new AccountResponse
             {
@@ -184,7 +187,6 @@ namespace BackTemplate.Net10.Services
             account.LastName = model.LastName;
             account.FirstName = model.FirstName;
             account.Patronymic = model.Patronymic;
-            account.Password = model.Password;
             account.UpdatedAt = DateTime.Now;
             //_auditService.AuditUpdate(account);
             //_context.Accounts.Update(account);
