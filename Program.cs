@@ -42,6 +42,7 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IFileService, FileService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IJwtUtils, JwtUtils>();
+builder.Services.AddScoped<ITgBotService, TgBotService>();
 builder.Services.AddScoped(typeof(AuditService<>));
 
 var app = builder.Build();
