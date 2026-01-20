@@ -1,4 +1,5 @@
-﻿using BackTemplate.Net10.Data;
+﻿using AutoMapper;
+using BackTemplate.Net10.Data;
 using BackTemplate.Net10.Entities;
 using BackTemplate.Net10.Helpers;
 using BackTemplate.Net10.Interfaces;
@@ -14,18 +15,21 @@ namespace BackTemplate.Net10.Services
         private readonly IJwtUtils _jwtUtils;
         private readonly IConfiguration _configuration;
         private readonly AuditService<Account> _auditService;
+        private readonly IMapper _mapper;
 
         public AccountService(
             DataContext context,
             IJwtUtils jwtUtils,
             IConfiguration configuration,
-            AuditService<Account> auditService
+            AuditService<Account> auditService,
+            IMapper mapper
         )
         {
             _context = context;
             _jwtUtils = jwtUtils;
             _configuration = configuration;
             _auditService = auditService;
+            _mapper = mapper;
         }
 
         public async Task<AuthenticateResponse> Authenticate(AuthenticateRequest model, string ipAddress)
@@ -212,6 +216,25 @@ namespace BackTemplate.Net10.Services
             var account = await _context.Accounts.FindAsync(id);
             if (account == null) throw new KeyNotFoundException("Account not found");
             return account;
+        }
+
+        public async Task<AccountResponse> GetById(int id)
+        {
+            var account = GetAccount(id);
+            return _mapper.Map<AccountResponse>(account);
+        }
+
+        public async Task<string> Migrate()
+        {
+            try
+            {
+                _context.InitialValues();
+                return "Success";
+            }
+            catch (Exception ex)
+            {
+                return ex.ToString();
+            }
         }
     }
 }

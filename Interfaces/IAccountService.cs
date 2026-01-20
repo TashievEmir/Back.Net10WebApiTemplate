@@ -11,5 +11,7 @@ namespace BackTemplate.Net10.Interfaces
         Task<AccountResponse> Update(long id, UpdateAccountRequest model);
         Task Delete(int id);
         Task<string> ToggleActivation(long id);
+        Task<AccountResponse> GetById(int id);
+        Task<string> Migrate();
     }
 }

@@ -9,6 +9,7 @@ namespace BackTemplate.Net10.Helpers
         public AutoMapperProfile() 
         {
             CreateMap<Account, AuthenticateResponse>();
+            CreateMap<Account, AccountResponse>();
         }
     }
 }
